@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusShield - Digital Safety Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 30px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            background-color: #2c7be5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #1a5edb;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .low { background-color: #d4edda; }
+        .medium { background-color: #fff3cd; }
+        .high { background-color: #f8d7da; }
+        .quiz, .hygiene {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #eef2f7;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 CampusShield</h1>
+    <p><strong>Paste a suspicious email/message:</strong></p>
+
+    <textarea id="emailInput" placeholder="Paste email here..."></textarea>
+    <button onclick="analyzeEmail()">Analyze</button>
+
+    <div id="analysisResult"></div>
+
+    <div class="quiz">
+        <h3>🧠 Teach-Back Quiz</h3>
+        <p>Why are urgency phrases risky?</p>
+        <input type="radio" name="quiz" value="wrong"> They look professional<br>
+        <input type="radio" name="quiz" value="correct"> They pressure you to act quickly<br>
+        <input type="radio" name="quiz" value="wrong"> They improve security<br>
+        <br>
+        <button onclick="checkQuiz()">Submit Answer</button>
+        <p id="quizResult"></p>
+    </div>
+
+    <div class="hygiene">
+        <h3>🧼 Digital Hygiene Check</h3>
+        <p>Do you use Two-Factor Authentication (2FA)?</p>
+        <input type="radio" name="q1" value="yes"> Yes
+        <input type="radio" name="q1" value="no"> No
+
+        <p>Do you use different passwords for different accounts?</p>
+        <input type="radio" name="q2" value="yes"> Yes
+        <input type="radio" name="q2" value="no"> No
+
+        <p>Do you update your device regularly?</p>
+        <input type="radio" name="q3" value="yes"> Yes
+        <input type="radio" name="q3" value="no"> No
+        <br><br>
+        <button onclick="calculateHygiene()">Check My Score</button>
+        <p id="hygieneResult"></p>
+    </div>
+
+</div>
+
+<script>
+function analyzeEmail() {
+    let text = document.getElementById("emailInput").value.toLowerCase();
+    let score = 0;
+    let reasons = [];
+
+    const urgentWords = ["urgent", "immediately", "final warning", "act now", "limited time"];
+
+    urgentWords.forEach(word => {
+        if (text.includes(word)) {
+            score += 25;
+            reasons.push("Uses urgency language.");
+        }
+    });
+
+    if (text.includes("http://")) {
+        score += 20;
+        reasons.push("Uses unsecured HTTP link.");
+    }
+
+    if (text.includes("bit.ly") || text.includes("tinyurl")) {
+        score += 25;
+        reasons.push("Uses shortened suspicious link.");
+    }
+
+    if (text.includes("password") || text.includes("verify account")) {
+        score += 20;
+        reasons.push("Requests sensitive account information.");
+    }
+
+    let riskLevel = "Low";
+    let cssClass = "low";
+
+    if (score >= 60) {
+        riskLevel = "High";
+        cssClass = "result high";
+    } else if (score >= 30) {
+        riskLevel = "Medium";
+        cssClass = "result medium";
+    } else {
+        cssClass = "result low";
+    }
+
+    document.getElementById("analysisResult").innerHTML =
+        `<div class="${cssClass}">
+            <strong>Risk Score:</strong> ${score}/100 <br>
+            <strong>Risk Level:</strong> ${riskLevel} <br><br>
+            <strong>Why?</strong><br> ${reasons.length ? reasons.join("<br>") : "No obvious phishing patterns detected."}
+        </div>`;
+}
+
+function checkQuiz() {
+    let answers = document.getElementsByName("quiz");
+    let result = "";
+
+    for (let i = 0; i < answers.length; i++) {
+        if (answers[i].checked) {
+            if (answers[i].value === "correct") {
+                result = "✅ Correct! Urgency pressures victims into acting without thinking.";
+            } else {
+                result = "❌ Not quite. Urgency is used to force quick decisions.";
+            }
+        }
+    }
+    document.getElementById("quizResult").innerText = result;
+}
+
+function calculateHygiene() {
+    let score = 0;
+    let questions = ["q1", "q2", "q3"];
+
+    questions.forEach(q => {
+        let answers = document.getElementsByName(q);
+        for (let i = 0; i < answers.length; i++) {
+            if (answers[i].checked && answers[i].value === "yes") {
+                score += 33;
+            }
+        }
+    });
+
+    let level = "";
+    if (score >= 80) level = "🟢 Secure";
+    else if (score >= 40) level = "🟡 Moderate";
+    else level = "🔴 At Risk";
+
+    document.getElementById("hygieneResult").innerText =
+        `Your Digital Hygiene Score: ${score}/100 - ${level}`;
+}
+</script>
+
+</body>
+</html>
